@@ -47,7 +47,11 @@ spec:
         - name: SR_HELPER_DATA_DIR
           value: /data/helper
         ports:
-        - containerPort: 80
+        - name: http
+          containerPort: 80
+        # Takes only the uploads of the fleet collection mode.
+        - name: upload
+          containerPort: 8081
         resources:
           requests:
             memory: {{ .Values.resources.appFrontend.requests.memory }}
@@ -80,5 +84,22 @@ spec:
   - port: 80
     protocol: TCP
     targetPort: 80
+  selector:
+    sr-app: app-frontend
+---
+# The upload receiver of the fleet collection mode. The clusters reach it
+# through the Rancher URL and the API server service proxy, with a token of
+# the sr-uploader ServiceAccount, which may only PUT to this Service. It can
+# neither read nor delete anything.
+apiVersion: v1
+kind: Service
+metadata:
+  name: sr-bundle-upload
+  namespace: {{ .Release.Namespace }}
+spec:
+  ports:
+  - port: 80
+    protocol: TCP
+    targetPort: 8081
   selector:
     sr-app: app-frontend

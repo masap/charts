@@ -29,7 +29,8 @@ spec:
 # The bundle store. The operator, the collection job and the helper data
 # CronJob reach it from inside the namespace, and the Rancher UI reaches it
 # through the API server service proxy, whose source address is not a pod, so
-# the source is left open.
+# the source is left open. The clusters upload to port 8081 through the
+# service proxy as well.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -44,6 +45,8 @@ spec:
   ingress:
   - ports:
     - port: 80
+      protocol: TCP
+    - port: 8081
       protocol: TCP
 ---
 apiVersion: networking.k8s.io/v1
@@ -85,8 +88,9 @@ spec:
     - port: 6443
       protocol: TCP
 ---
-# The collection job connects to the Rancher URL and the proxies given in the
-# ReviewBundle, which can be any host and port.
+# The collection jobs connect to the Rancher URL and the proxies given in the
+# ReviewBundle, which can be any host and port. The merge job of the fleet
+# collection mode reads the clusters from the API server.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

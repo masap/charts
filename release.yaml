@@ -132,6 +132,10 @@ rancher-gke-operator:
   - 110.6.0+up1.15.6-rc.1
 rancher-gke-operator-crd:
   - 110.6.0+up1.15.6-rc.1
+rancher-supportability-review:
+  - 110.0.4+up0.28.0
+rancher-supportability-review-crd:
+  - 110.0.4+up0.28.0
 rancher-turtles:
   - 110.0.4+up0.27.4-rc.0
   - 110.0.3+up0.27.3-rc.0

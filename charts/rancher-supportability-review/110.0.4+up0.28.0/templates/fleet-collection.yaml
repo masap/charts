@@ -1,0 +1,92 @@
+# ServiceAccounts of the fleet collection mode. The operator uses them by
+# name.
+#
+# sr-uploader: the clusters upload their results with its tokens, through the
+# Rancher URL. It may only PUT to the upload Service, which can neither read
+# nor delete anything. The operator issues a token per run, bound to a Secret
+# of the run, so the token is revoked when the run is over.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sr-uploader
+  namespace: {{ .Release.Namespace }}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sr-uploader
+  namespace: {{ .Release.Namespace }}
+rules:
+- apiGroups: [""]
+  resources: ["services/proxy"]
+  # The name as it appears in the URL: <scheme>:<service>:<port>.
+  resourceNames: ["http:sr-bundle-upload:80"]
+  verbs: ["update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sr-uploader
+  namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: sr-uploader
+subjects:
+- kind: ServiceAccount
+  name: sr-uploader
+  namespace: {{ .Release.Namespace }}
+---
+# sr-local-collector: collects the local cluster. sonobuoy creates a
+# ClusterRole with every permission, and Kubernetes only lets a subject grant
+# permissions it holds, so this has to be cluster-admin. Only pods in this
+# namespace can use it.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sr-local-collector
+  namespace: {{ .Release.Namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: sr-local-collector
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+- kind: ServiceAccount
+  name: sr-local-collector
+  namespace: {{ .Release.Namespace }}
+---
+# sr-merger: merges the results of the clusters. It lists the clusters to
+# fill in what the results of the clusters lack.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sr-merger
+  namespace: {{ .Release.Namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: sr-merger
+rules:
+- apiGroups: ["management.cattle.io"]
+  resources: ["clusters"]
+  verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: sr-merger
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: sr-merger
+subjects:
+- kind: ServiceAccount
+  name: sr-merger
+  namespace: {{ .Release.Namespace }}
