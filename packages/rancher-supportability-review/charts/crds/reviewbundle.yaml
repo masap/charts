@@ -32,6 +32,9 @@ spec:
                   type: string
                 nullable: true
                 type: array
+              collectionMode:
+                nullable: true
+                type: string
               debug:
                 type: boolean
               dev:
@@ -91,6 +94,27 @@ spec:
                 type: string
               clusterCount:
                 type: integer
+              clusters:
+                items:
+                  properties:
+                    id:
+                      nullable: true
+                      type: string
+                    name:
+                      nullable: true
+                      type: string
+                    reason:
+                      nullable: true
+                      type: string
+                    state:
+                      nullable: true
+                      type: string
+                  type: object
+                nullable: true
+                type: array
+              collectionDeadline:
+                nullable: true
+                type: string
               conditions:
                 items:
                   properties:
@@ -134,6 +158,9 @@ spec:
                 type: string
               fileSize:
                 type: integer
+              runID:
+                nullable: true
+                type: string
               supportMail:
                 nullable: true
                 type: string
