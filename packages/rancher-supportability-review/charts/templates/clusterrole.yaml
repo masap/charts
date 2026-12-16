@@ -9,3 +9,8 @@ rules:
 - apiGroups: ["sr.cattle.io"]
   resources: ["reviewbundles", "reviewbundles/status"]
   verbs: ["get", "list", "watch", "update", "patch"]
+# The Health & Compliance Engine: the scheduled runs, and the deletion of the
+# old runs.
+- apiGroups: ["sr.cattle.io"]
+  resources: ["reviewbundles"]
+  verbs: ["create", "delete"]

@@ -1,0 +1,83 @@
+{{- /*
+TEMP(rc.3): commented out for the rc.3 release. The Docker Hub repository
+rancher/supportability-review-chat-backend does not exist yet (its creation is
+requested), so an install of rc.3 would only get an ImagePullBackOff on this
+Deployment, on a cluster of every engineer who tries the release. Restore by
+deleting the comment wrapper that starts this file and its terminator at the
+end of the file, and by setting ollama.enabled back to true in values.yaml. The
+sr-chat-backend-ingress NetworkPolicy of network_policy.yaml matches no pod
+while this is commented out, so it stays inert and needs no change.
+
+# The AI diagnostics chat backend (§3 of the chat backend API design). This
+# is the skeleton: healthz and the SSE echo endpoint that verifies streaming
+# through the Rancher service proxy (§8.7).
+#
+# The backend needs no ServiceAccount and no kube API rights (§7): it only
+# talks to the bundle store and the configured LLM endpoint, and its two
+# settings are read from the engine settings ConfigMap mounted as files
+# (§6.8).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sr-chat-backend-deployment
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      sr-app: chat-backend
+  template:
+    metadata:
+      labels:
+        sr-app: chat-backend
+    spec:
+      {{- if .Values.privateRegistry.registrySecret }}
+      imagePullSecrets:
+      - name: {{ .Values.privateRegistry.registrySecret }}
+      {{- end }}
+      automountServiceAccountToken: false
+      containers:
+      - name: chat-backend
+        image: {{ template "registry_url" . }}{{ .Values.image.chatBackend.repository }}:{{ .Values.image.chatBackend.tag }}
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        env:
+        - name: SR_CHAT_SETTINGS_DIR
+          value: /etc/sr-health-engine-settings
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            memory: {{ .Values.resources.chatBackend.requests.memory }}
+            cpu: {{ .Values.resources.chatBackend.requests.cpu }}
+          limits:
+            memory: {{ .Values.resources.chatBackend.limits.memory }}
+            cpu: {{ .Values.resources.chatBackend.limits.cpu }}
+        volumeMounts:
+        - name: engine-settings
+          mountPath: /etc/sr-health-engine-settings
+          readOnly: true
+      volumes:
+      - name: engine-settings
+        # The settings ConfigMap of the engine page, which the UI creates on
+        # the first save. Until it exists, the backend runs on the defaults.
+        configMap:
+          name: sr-health-engine-settings
+          optional: true
+      nodeSelector:
+        kubernetes.io/os: linux
+---
+# The UI reaches the backend through the Rancher service proxy of this
+# Service (§4). No Ingress (§7).
+apiVersion: v1
+kind: Service
+metadata:
+  name: sr-chat-backend
+  namespace: {{ .Release.Namespace }}
+spec:
+  ports:
+  - port: 80
+    protocol: TCP
+    targetPort: 80
+  selector:
+    sr-app: chat-backend
+*/ -}}

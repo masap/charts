@@ -1,0 +1,44 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "rancher-supportability-review.fullname" . }}-role
+  namespace: {{ .Release.Namespace }}
+rules:
+- apiGroups: ["batch"]
+  resources: ["jobs"]
+  verbs: ["get", "list", "watch", "create", "delete"]
+# The fleet collection mode. The operator keeps the seed of the upload keys
+# and the upload credentials of the local cluster in Secrets, and issues
+# tokens of sr-uploader, which may only upload.
+- apiGroups: [""]
+  resources: ["secrets"]
+  verbs: ["get", "create", "update", "delete"]
+- apiGroups: [""]
+  resources: ["serviceaccounts/token"]
+  resourceNames: ["sr-uploader"]
+  verbs: ["create"]
+# The Health & Compliance Engine. The operator writes its status for the UI
+# (the next scheduled run, the route check) to its own ConfigMap, apart from
+# the settings the UI writes, which the operator only reads. create cannot be
+# limited by name.
+- apiGroups: [""]
+  resources: ["configmaps"]
+  verbs: ["create"]
+- apiGroups: [""]
+  resources: ["configmaps"]
+  resourceNames: ["sr-health-engine-status"]
+  verbs: ["update"]
+---
+# The fleet collection mode deploys the collection job to the downstream
+# clusters with a Fleet bundle per cluster and run. Only fleet-default, which
+# holds the downstream clusters, is allowed. The content of the bundles is
+# fixed in the operator.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "rancher-supportability-review.fullname" . }}-fleet
+  namespace: fleet-default
+rules:
+- apiGroups: ["fleet.cattle.io"]
+  resources: ["bundles"]
+  verbs: ["get", "list", "create", "update", "delete", "deletecollection"]

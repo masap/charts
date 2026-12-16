@@ -153,6 +153,10 @@ rancher-logging-crd:
   - 110.0.2-rc.1+up4.10.0-rancher.28
 rancher-monitoring-dashboards:
   - 110.0.3+up0.1.8
+rancher-supportability-review:
+  - 110.0.4+up0.28.0
+rancher-supportability-review-crd:
+  - 110.0.4+up0.28.0
 rancher-turtles:
   - 110.0.5+up0.27.5
   - 110.0.5+up0.27.5-rc.0
